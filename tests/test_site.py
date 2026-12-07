@@ -2,7 +2,7 @@
 """Uji situs Nama Bayi (output build): kelengkapan halaman, JSON-LD,
 ketepatan arti gabungan rangkaian, lencana Al-Qur'an, dan audit
 konten terlarang (harus nol temuan)."""
-import json, os, re, sys
+import json, os, re, sys, unicodedata
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -135,6 +135,45 @@ adsjs = read("assets/js/ads.js")
 for slot in ["page-top", "page-bottom", "home-after-popular", "name-after-meaning",
              "list-mid", "generator-below-results"]:
     check(f'"{slot}": ""' in adsjs, f"ads.js: kunci slot {slot} harus ada dan kosong (belum terdaftar)")
+
+# 10) Wave D: pencarian dari arti + gaya serupa
+def pnorm(s):
+    s = unicodedata.normalize("NFD", (s or "").lower())
+    return "".join(c for c in s if unicodedata.category(c) != "Mn")
+
+arti_page = read("cari-arti/index.html")
+check('id="a-q"' in arti_page and 'id="arti-results"' in arti_page and 'id="arti-count"' in arti_page,
+      "cari-arti: formulir/wadah hasil pencarian arti hilang")
+check(os.path.exists(os.path.join(ROOT, "assets/js/arti.js")), "berkas hilang: assets/js/arti.js")
+check("/cari-arti/" in read("sitemap.xml"), "sitemap: /cari-arti/ hilang")
+# indeks pencarian arti harus PERSIS mencerminkan teks arti di berkas data
+idx_raw = read("assets/js/search-index.js")
+idx = json.loads(idx_raw[idx_raw.index("=") + 1:].rstrip().rstrip(";"))
+for kw in ["cahaya", "kuat"]:
+    expect = {e["slug"] for e in B.NAMES if kw in pnorm(e["meaning"])}
+    got = {d["s"] for d in idx if kw in pnorm(d["m"])}
+    check(len(expect) > 0, f"kata uji '{kw}' kosong di data")
+    check(expect == got, f"indeks arti '{kw}': {len(got)} != {len(expect)} dari berkas data")
+# gaya serupa di halaman nama: semua tautan harus asal + gender yang sama
+for slug in ["muhammad", "kirana", "rizky"]:
+    html = read(f"nama/{slug}/index.html")
+    m = re.search(r"Nama dengan gaya serupa.*?</section>", html, re.S)
+    check(m is not None, f"{slug}: bagian gaya serupa hilang")
+    if not m:
+        continue
+    src = B.BY_SLUG[slug]
+    links = re.findall(r'href="/nama/([a-z0-9-]+)/"', m.group(0))
+    check(1 <= len(links) <= 6, f"{slug}: gaya serupa {len(links)} tautan (harus 1-6)")
+    check(slug not in links, f"{slug}: nama sendiri muncul di gaya serupa")
+    for s2 in links:
+        t = B.BY_SLUG[s2]
+        check(t["origin"] == src["origin"] and t["gender"] == src["gender"],
+              f"{slug}: gaya serupa {s2} asal/gender berbeda ({t['origin']}/{t['gender']})")
+# generator: data memuat asal + pencari gaya ada di halaman rangkaian
+check(all(d.get("o") for d in data), "data rangkaian: asal (o) harus ada di semua entri")
+gen2 = read("rangkaian/index.html")
+check('id="gy-form"' in gen2 and 'id="gy-results"' in gen2 and 'id="gy-list"' in gen2,
+      "rangkaian: pencari gaya serupa hilang")
 
 if fails:
     print(f"GAGAL {len(fails)} uji:")

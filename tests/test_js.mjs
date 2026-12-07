@@ -8,6 +8,7 @@ import path from "node:path";
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(import.meta.url);
 const NBCore = require(path.join(ROOT, "assets/js/app.js"));
+const ABCore = require(path.join(ROOT, "assets/js/arti.js"));
 const RBCore = require(path.join(ROOT, "assets/js/rangkaian.js"));
 const FavCore = require(path.join(ROOT, "assets/js/favorit.js"));
 
@@ -95,6 +96,36 @@ function stubStore() {
   const rusak = { getItem: () => "{bukan json", setItem: () => {} };
   check(FavCore.daftarNama(rusak).length === 0, "data simpanan rusak harus dibaca sebagai kosong");
 }
+
+// --- pencarian terbalik dari arti (Wave D): hasil harus PERSIS nama yang
+// teks artinyalah mengandung kata kunci, dihitung ulang dari indeks ---
+const normT = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+for (const kw of ["cahaya", "kuat"]) {
+  const expect = INDEX.filter((e) => normT(e.m).includes(kw)).map((e) => e.s).sort();
+  check(expect.length > 0, `kata uji '${kw}' harus punya hasil di data`);
+  const got = ABCore.searchByMeaning(INDEX, kw, 5000);
+  check(got.total === expect.length, `arti '${kw}': total ${got.total} != ${expect.length}`);
+  check(JSON.stringify(got.items.map((it) => it.e.s).sort()) === JSON.stringify(expect),
+    `arti '${kw}': himpunan hasil tidak persis sama dengan data`);
+}
+check(ABCore.searchByMeaning(INDEX, "", 10).total === 0, "kata kunci kosong harus 0 hasil");
+check(ABCore.searchByMeaning(INDEX, "CAHAYA", 5000).total === ABCore.searchByMeaning(INDEX, "cahaya", 5000).total,
+  "pencarian arti harus tidak peka huruf besar-kecil");
+check(ABCore.searchByMeaning(INDEX, "zzzqqq", 10).total === 0, "kata tanpa kecocokan harus 0 hasil");
+
+// --- gaya serupa (Wave D): hanya asal + jenis kelamin yang sama ---
+for (const slugUji of ["muhammad", "kirana", "rizky"]) {
+  const entry = RDATA.find((e) => e.s === slugUji);
+  check(!!entry, `data rangkaian harus memuat ${slugUji}`);
+  check(typeof entry.o === "string" && entry.o.length > 0, `${slugUji}: data rangkaian harus memuat asal`);
+  const gaya = RBCore.gayaSerupa(RDATA, entry, 6);
+  check(gaya.length >= 1 && gaya.length <= 6, `${slugUji}: gaya serupa harus 1–6 nama`);
+  check(gaya.every((x) => x.o === entry.o && x.g === entry.g),
+    `${slugUji}: gaya serupa hanya boleh asal+gender yang sama`);
+  check(gaya.every((x) => x.s !== entry.s), `${slugUji}: nama itu sendiri tidak boleh muncul`);
+}
+check(RBCore.cariNama(RDATA, "Muhammad").s === "muhammad", "cariNama harus menemukan Muhammad");
+check(RBCore.cariNama(RDATA, "zzzqqq") === null, "cariNama untuk nama tak dikenal harus null");
 
 if (fails) { console.log(`${fails} uji JS GAGAL`); process.exit(1); }
 console.log(`SEMUA UJI JS LULUS · indeks ${INDEX.length} nama · data rangkaian ${RDATA.length} nama`);

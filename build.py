@@ -68,7 +68,7 @@ ORIGINS = sorted({e["origin"] for e in NAMES}, key=norm)
 LETTERS = sorted({e["slug"][0].upper() for e in NAMES})
 G_WORD = {"M": "laki-laki", "F": "perempuan", "U": "laki-laki dan perempuan (uniseks)"}
 
-NAV = [("Cari Nama", "/nama/"), ("Rangkaian Nama", "/rangkaian/"),
+NAV = [("Cari Nama", "/nama/"), ("Cari dari Arti", "/cari-arti/"), ("Rangkaian Nama", "/rangkaian/"),
        ("Nama Favorit", "/favorit/"),
        ("Nama Islami", "/daftar/islami-laki-laki/"), ("Dari Al-Qur'an", "/daftar/dari-al-quran/"),
        ("Asal Nama", "/asal/"), ("Tentang", "/tentang/")]
@@ -271,6 +271,23 @@ def similar_names(e, limit=8):
     return pool[:limit]
 
 
+def name_len(e):
+    return len(e["name"].replace(" ", ""))
+
+
+def style_matches(e, limit=6):
+    """Nama bergaya serupa: asal dan jenis kelamin yang sama, diurutkan
+    menurut kesamaan huruf awal lalu kedekatan jumlah huruf. Ini murni
+    kemiripan gaya penulisan nama — bukan penilaian tentang pemilik
+    nama, dan bukan pula urutan popularitas."""
+    var_slugs = {v["slug"] for v in e["variant_links"]}
+    pool = [x for x in NAMES if x["slug"] != e["slug"] and x["origin"] == e["origin"]
+            and x["gender"] == e["gender"] and x["slug"] not in var_slugs]
+    pool.sort(key=lambda x: (x["slug"][0] != e["slug"][0],
+                             abs(name_len(x) - name_len(e)), norm(x["name"])))
+    return pool[:limit]
+
+
 # ------------------------------------------------------------ rangkaian contoh
 # Contoh rangkaian yang lazim di Indonesia. Setiap unsur HARUS ada di
 # basis data; build memperingatkan unsur yang hilang dan melewatinya.
@@ -403,6 +420,11 @@ PAGES["index.html"] = page(
   </div>
 </section>
 <section>
+  <h2>Cari nama dari artinya</h2>
+  <p>Sudah tahu arti yang Anda inginkan untuk buah hati? Balik cara mencarinya: ketik kata artinya — misalnya cahaya, kuat, atau sabar — dan lihat semua nama yang arti resminya mengandung kata itu.</p>
+  <p><a class="btn" href="/cari-arti/">Cari Nama dari Artinya →</a></p>
+</section>
+<section>
   <h2>Nama Islami yang banyak dicari</h2>
   <div class="cards">
     {''.join(name_card(e) for e in pop_m + pop_f)}
@@ -462,6 +484,14 @@ for e in NAMES:
     if sims:
         sims_html = ('<section><h2>Nama yang mirip</h2><div class="cards">' +
                      "".join(name_card(x) for x in sims) + "</div></section>")
+    gaya = style_matches(e)
+    gaya_html = ""
+    if gaya:
+        gaya_html = ('<section><h2>Nama dengan gaya serupa</h2>'
+                     f'<p>Nama-nama berikut berbagi asal yang sama ({esc(e["origin"])}), sama-sama untuk {esc(g_word)}, '
+                     'dan mirip dari segi huruf awal serta panjang nama. Ini murni kemiripan gaya penulisan nama — '
+                     'silakan pilih yang paling Anda sukai bunyinya.</p>'
+                     '<div class="cards">' + "".join(name_card(x) for x in gaya) + "</div></section>")
     my_combos = combos_with(e)
     combos_html = ""
     if my_combos:
@@ -518,6 +548,7 @@ for e in NAMES:
   {''.join(f'<h3>{esc(q)}</h3><p>{esc(a)}</p>' for q, a in faq)}
 </section>
 {combos_html}
+{gaya_html}
 {sims_html}
 """
     PAGES[f"nama/{e['slug']}/index.html"] = page(
@@ -534,6 +565,7 @@ PAGES["nama/index.html"] = page(
   <span class="kicker">Basis lengkap · {len(NAMES)} nama</span>
   <h1>Cari <span class="hl">nama bayi</span></h1>
   <p class="lede">Cari berdasarkan nama, atau saring menurut jenis kelamin, asal, dan huruf awal. Pencarian tidak peka huruf besar-kecil dan menemukan juga varian ejaan.</p>
+  <p class="small">Mencari dari artinya, bukan dari nama? Gunakan <a href="/cari-arti/">pencarian dari arti</a> — ketik kata seperti "cahaya" atau "kuat" dan temukan nama yang mengandung arti itu.</p>
   {search_box()}
   <div class="filters">
     <label>Jenis kelamin
@@ -731,6 +763,20 @@ PAGES["rangkaian/index.html"] = page(
 </section>
 <div class="ad-slot" data-slot="generator-below-results"></div>
 <section>
+  <h2>Nama dengan gaya serupa</h2>
+  <p>Sudah punya satu nama yang Anda sukai gayanya? Ketik nama itu di sini — kami tampilkan nama lain dengan asal dan jenis kelamin yang sama, serta huruf awal dan panjang nama yang mirip. Ini murni kemiripan gaya penulisan nama, silakan pilih yang paling Anda sukai bunyinya.</p>
+  <form class="searchbox" id="gy-form">
+    <label for="gy-q">Nama yang Anda sukai</label>
+    <div class="searchrow">
+      <input id="gy-q" list="gy-list" type="search" autocomplete="off" placeholder="Contoh: Muhammad, Kirana, Rizky…">
+      <datalist id="gy-list">{''.join(f'<option value="{esc(e["name"])}">' for e in NAMES)}</datalist>
+      <button type="submit">Lihat Gaya Serupa</button>
+    </div>
+  </form>
+  <p id="gy-count" class="small" aria-live="polite"></p>
+  <div id="gy-results" class="cards"></div>
+</section>
+<section>
   <h2>Rangkaian favorit Anda</h2>
   <div class="combo-grid" data-fav-list-rangkaian></div>
   <p class="small">Semua simpanan favorit ada di halaman <a href="/favorit/">Nama Favorit</a>.</p>
@@ -742,6 +788,34 @@ PAGES["rangkaian/index.html"] = page(
 </section>
 """, breadcrumb_ld([(BRAND, "/"), ("Rangkaian Nama", "/rangkaian/")]),
     scripts='<script src="/assets/js/rangkaian-data.js" defer></script><script src="/assets/js/rangkaian.js" defer></script>')
+
+# ------------------------------------------------------------------ cari dari arti
+PAGES["cari-arti/index.html"] = page(
+    "Cari Nama dari Artinya — ketik arti, temukan namanya | Nama Bayi",
+    f"Balik cara mencari nama bayi: ketik kata arti yang Anda inginkan — misalnya cahaya, kuat, atau sabar — dan temukan semua nama yang arti resminya mengandung kata itu, dari {len(NAMES)} nama terverifikasi.",
+    "/cari-arti/", f"""
+<section class="hero">
+  <span class="kicker">Pencarian dari arti · {len(NAMES)} nama</span>
+  <h1>Cari nama dari <span class="hl">artinya</span></h1>
+  <p class="lede">Biasanya orang mencari arti dari sebuah nama. Di sini sebaliknya: ketik kata arti yang Anda cari, dan kami tampilkan semua nama yang arti resminya mengandung kata itu. Jumlah hasil dihitung langsung dari teks arti setiap nama dalam basis kami — bukan angka karangan.</p>
+  <form class="searchbox" action="/cari-arti/" method="get" role="search">
+    <label for="a-q">Kata arti yang dicari</label>
+    <div class="searchrow">
+      <input id="a-q" name="q" type="search" autocomplete="off" placeholder="Contoh: cahaya, kuat, sabar, bulan…">
+      <button type="submit">Cari dari Arti</button>
+    </div>
+  </form>
+  <p class="small">Coba juga: <a href="/cari-arti/?q=cahaya">cahaya</a> · <a href="/cari-arti/?q=kuat">kuat</a> · <a href="/cari-arti/?q=sabar">sabar</a> · <a href="/cari-arti/?q=bulan">bulan</a> · <a href="/cari-arti/?q=damai">damai</a></p>
+  <p id="arti-count" class="small" aria-live="polite"></p>
+  <div id="arti-results" class="cards"></div>
+</section>
+<section>
+  <h2>Bagaimana pencarian ini bekerja</h2>
+  <p>Setiap nama di situs ini punya teks arti resmi yang diverifikasi dari kamus nama. Pencarian ini memeriksa teks arti itu kata demi kata: nama tampil sebagai hasil hanya bila arti resminya memang mengandung kata yang Anda ketik. Bila sebuah kata tidak muncul di arti nama mana pun, hasilnya kosong — kami tidak mengarang kecocokan.</p>
+  <p>Mencari dari namanya langsung? Gunakan <a href="/nama/">pencarian nama</a> biasa, atau susun nama lengkap dengan <a href="/rangkaian/">generator rangkaian nama</a>.</p>
+</section>
+""", breadcrumb_ld([(BRAND, "/"), ("Cari dari Arti", "/cari-arti/")]),
+    scripts='<script src="/assets/js/search-index.js" defer></script><script src="/assets/js/arti.js" defer></script>')
 
 # ------------------------------------------------------------------ nama favorit
 PAGES["favorit/index.html"] = page(
@@ -847,11 +921,11 @@ def main():
     write("assets/js/search-index.js",
           "window.NAMA_INDEX = " + json.dumps(idx, ensure_ascii=False) + ";\n")
     # data generator rangkaian (JS): semua nama + arti ringkas
-    rdata = [{"n": e["name"], "s": e["slug"], "g": e["gender"], "m": e["short"]} for e in NAMES]
+    rdata = [{"n": e["name"], "s": e["slug"], "g": e["gender"], "o": e["origin"], "m": e["short"]} for e in NAMES]
     write("assets/js/rangkaian-data.js",
           "window.RANGKAIAN_DATA = " + json.dumps(rdata, ensure_ascii=False) + ";\n")
     # sitemap
-    urls = ["/", "/nama/", "/rangkaian/", "/favorit/", "/asal/", "/daftar/", "/tentang/", "/privasi/",
+    urls = ["/", "/nama/", "/cari-arti/", "/rangkaian/", "/favorit/", "/asal/", "/daftar/", "/tentang/", "/privasi/",
             "/daftar/islami-laki-laki/", "/daftar/islami-perempuan/", "/daftar/dari-al-quran/",
             "/daftar/nama-2-kata/", "/daftar/nama-3-kata/", "/daftar/jawa/", "/daftar/modern/"]
     urls += [f"/huruf/{l.lower()}/" for l in LETTERS]
