@@ -129,7 +129,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 
 SISTERS = [
     ("Nomes do Brasil", "N", "#009739", "https://nomes-brasil.pages.dev", "Arti nama bayi dalam bahasa Portugis — basis nama Brasil dari armada yang sama"),
-    ("Baby Names", "B", "#6A1B9A", "https://baby-names.pages.dev", "Arti nama bayi dalam bahasa Inggris — situs saudara dari basis data yang sama"),
+    ("Baby Names", "B", "#6A1B9A", "https://baby-names-e4f.pages.dev", "Arti nama bayi dalam bahasa Inggris — situs saudara dari basis data yang sama"),
     ("WebMint", "W", "#25FB8E", "https://webmintpk.pages.dev", "Semua situs gratis kami dalam satu tempat"),
 ]
 
