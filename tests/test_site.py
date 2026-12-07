@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Uji situs Nama Bayi (output build): kelengkapan halaman, JSON-LD,
+ketepatan arti gabungan rangkaian, lencana Al-Qur'an, dan audit
+konten terlarang (harus nol temuan)."""
+import json, os, re, sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+import build as B
+
+fails = []
+
+
+def check(cond, msg):
+    if not cond:
+        fails.append(msg)
+    return cond
+
+
+def read(p):
+    with open(os.path.join(ROOT, p), encoding="utf-8") as f:
+        return f.read()
+
+
+# 1) jumlah nama & halaman
+check(len(B.NAMES) >= 800, f"nama hanya {len(B.NAMES)} (<800)")
+n_pages = [p for p in B.PAGES if p.startswith("nama/") and p.count("/nama") == 0 and p.endswith("/index.html")
+           and p != "nama/index.html"]
+check(len(n_pages) == len(B.NAMES), f"halaman nama {len(n_pages)} != {len(B.NAMES)}")
+
+# 2) setiap halaman nama: JSON-LD Article + FAQPage, fakta, disclaimer footer
+sample = ["muhammad", "maryam", "fatimah", "kirana", "rizky"]
+for slug in sample:
+    html = read(f"nama/{slug}/index.html")
+    check('"@type": "Article"' in html, f"{slug}: Article LD hilang")
+    check('"@type": "FAQPage"' in html, f"{slug}: FAQPage LD hilang")
+    check("Arti ringkas" in html and "Asal" in html, f"{slug}: grid fakta hilang")
+    check("tidak ada arti yang dikarang" in html, f"{slug}: disclaimer hilang")
+
+# 3) lencana Al-Qur'an hanya untuk nama bertanda quran
+muh = read("nama/muhammad/index.html")
+check("Disebut dalam Al-Qur&#x27;an" in muh or "Disebut dalam Al-Qur'an" in muh,
+      "muhammad: lencana Al-Qur'an hilang")
+ali = read("nama/ali/index.html")
+check("Disebut dalam Al-Qur" not in ali, "ali: lencana Al-Qur'an SALAH (Ali tidak disebut namanya di Al-Qur'an)")
+
+# 4) ketepatan arti gabungan rangkaian contoh (hitung ulang dari data)
+def combined_of(parts):
+    return ", ".join(p["short"] for p in parts)
+
+html2 = read("daftar/nama-2-kata/index.html")
+for parts in B.COMBOS_2_OK[:10]:
+    full = " ".join(p["name"] for p in parts)
+    expect = f"Arti gabungan: {combined_of(parts)}."
+    check(full in html2, f"2-kata: rangkaian {full} hilang")
+    check(expect in html2, f"2-kata: arti gabungan {full} salah")
+html3 = read("daftar/nama-3-kata/index.html")
+for parts in B.COMBOS_3_OK[:10]:
+    full = " ".join(p["name"] for p in parts)
+    expect = f"Arti gabungan: {combined_of(parts)}."
+    check(full in html3, f"3-kata: rangkaian {full} hilang")
+    check(expect in html3, f"3-kata: arti gabungan {full} salah")
+check(len(B.COMBOS_2_OK) >= 30, f"contoh 2 kata hanya {len(B.COMBOS_2_OK)}")
+check(len(B.COMBOS_3_OK) >= 20, f"contoh 3 kata hanya {len(B.COMBOS_3_OK)}")
+check(not B.COMBOS_2_MISS and not B.COMBOS_3_MISS,
+      f"unsur rangkaian hilang dari basis: {B.COMBOS_2_MISS + B.COMBOS_3_MISS}")
+
+# 5) sitemap & robots
+sm = read("sitemap.xml")
+n_urls = sm.count("<loc>")
+check(n_urls >= len(B.NAMES) + 40, f"sitemap hanya {n_urls} URL")
+check("nama-bayi.pages.dev" in read("robots.txt"), "robots.txt salah")
+
+# 6) AUDIT konten terlarang — harus NOL di seluruh output situs
+BANNED = [r"numerologi", r"angka keberuntungan", r"nomor keberuntungan",
+          r"angka hoki", r"nomor hoki", r"\bprimbon\b", r"\bweton\b",
+          r"\bneptu\b", r"\bramal", r"\bzodiak\b", r"\bshio\b",
+          r"feng\s*shui", r"lucky number", r"angka mujur", r"hari baik lahir",
+          r"karakter berdasarkan nama", r"kepribadian berdasarkan"]
+hits = []
+for dirpath, _dirs, files in os.walk(ROOT):
+    if ".git" in dirpath or "__pycache__" in dirpath:
+        continue
+    for fn in files:
+        if not fn.endswith((".html", ".js", ".xml", ".txt", ".py")):
+            continue
+        p = os.path.join(dirpath, fn)
+        if os.path.basename(p) == "test_site.py":
+            continue
+        text = open(p, encoding="utf-8").read().lower()
+        for pat in BANNED:
+            for m in re.finditer(pat, text):
+                hits.append(f"{os.path.relpath(p, ROOT)}: {pat}")
+check(not hits, f"AUDIT GAGAL, temuan: {hits[:10]}")
+
+# 7) halaman kunci ada
+for p in ["index.html", "nama/index.html", "rangkaian/index.html", "asal/index.html",
+          "daftar/index.html", "daftar/islami-laki-laki/index.html",
+          "daftar/islami-perempuan/index.html", "daftar/dari-al-quran/index.html",
+          "daftar/nama-2-kata/index.html", "daftar/nama-3-kata/index.html",
+          "daftar/jawa/index.html", "daftar/modern/index.html",
+          "tentang/index.html", "privasi/index.html", "404.html",
+          "assets/js/search-index.js", "assets/js/rangkaian-data.js",
+          "assets/js/rangkaian.js", "assets/js/app.js", "assets/js/ads.js",
+          "assets/css/style.css", "assets/og.png", "sitemap.xml", "robots.txt"]:
+    check(os.path.exists(os.path.join(ROOT, p)), f"berkas hilang: {p}")
+
+# 8) data generator selaras dengan basis
+raw = read("assets/js/rangkaian-data.js")
+data = json.loads(raw[raw.index("=") + 1:].rstrip().rstrip(";"))
+check(len(data) == len(B.NAMES), "data rangkaian tidak selaras")
+bym = {d["s"]: d for d in data}
+for e in B.NAMES[:50]:
+    check(bym[e["slug"]]["m"] == e["short"], f"arti ringkas {e['slug']} tidak selaras")
+
+if fails:
+    print(f"GAGAL {len(fails)} uji:")
+    for f in fails:
+        print(" -", f)
+    sys.exit(1)
+print(f"SEMUA UJI SITUS LULUS · {len(B.NAMES)} nama · {len(B.PAGES)} halaman · audit bersih")
