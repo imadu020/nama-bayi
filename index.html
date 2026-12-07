@@ -19,6 +19,9 @@
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "Nama Bayi", "url": "https://nama-bayi.pages.dev/", "potentialAction": {"@type": "SearchAction", "target": "https://nama-bayi.pages.dev/nama/?q={cari}", "query-input": "required name=cari"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apa itu rangkaian nama?", "acceptedAnswer": {"@type": "Answer", "text": "Rangkaian nama adalah gabungan dua atau tiga nama yang disusun menjadi satu nama lengkap — kebiasaan yang sangat lazim di Indonesia. Setiap unsur rangkaian punya arti sendiri, dan arti keseluruhan nama adalah gabungan arti unsur-unsurnya. Di halaman Rangkaian Nama, Anda bisa membuat rangkaian sendiri dan membaca arti gabungannya."}}, {"@type": "Question", "name": "Dari mana arti nama di situs ini berasal?", "acceptedAnswer": {"@type": "Answer", "text": "Dari etimologi yang mapan dalam kamus nama (Behind the Name, kamus nama Arab klasik) dan rujukan nama Nusantara. Bila para ahli berbeda pendapat tentang asal sebuah nama, halaman nama itu menyatakannya — kami tidak mengarang arti."}}, {"@type": "Question", "name": "Apakah nama-nama dari Al-Qur'an ditandai khusus?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. 52 nama di basis kami bertanda khusus 'disebut dalam Al-Qur'an' — nama tokoh yang disebut namanya secara eksplisit di dalam Al-Qur'an, seperti Muhammad, Maryam, Ibrahim, dan Yusuf. Nama Islami lain yang tidak disebut secara eksplisit tetap kami sediakan dengan tanda 'Islami'."}}, {"@type": "Question", "name": "Apa fokus situs ini?", "acceptedAnswer": {"@type": "Answer", "text": "Hanya arti dan asal-usul nama, disajikan sejelas mungkin: arti lengkap, arti ringkas, asal bahasa/budaya, varian ejaan, nama-nama mirip, dan contoh rangkaian. Itu saja — tanpa tambahan apa pun."}}]}</script>
@@ -33,11 +36,12 @@
 <main>
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 
-<section class="hero">
+<section class="hero hero-home on-deep">
   <span class="kicker">990 nama · 19 asal · 52 nama dari Al-Qur'an</span>
-  <h1>Arti <span class="hl">nama bayi</span></h1>
+  <h1>Arti <span class="hl">nama bayi</span> untuk buah hati Anda.</h1>
   <p class="lede">Ketik sebuah nama dan temukan artinya dalam hitungan detik — arti lengkap, asal-usul, varian ejaan, dan nama yang mirip. Semua arti mengikuti etimologi yang mapan, tanpa karangan. <strong>Gratis, tanpa perlu daftar.</strong></p>
-  <form class="searchbox" action="/nama/" method="get" role="search">
+  <div class="hero-search">
+    <form class="searchbox" action="/nama/" method="get" role="search">
   <label for="q">Cari nama bayi</label>
   <div class="searchrow">
     <input id="q" name="q" type="search" autocomplete="off" placeholder="Contoh: Muhammad, Zahra, Kirana…">
@@ -45,10 +49,27 @@
   </div>
   <div id="search-results" class="search-results" aria-live="polite"></div>
 </form>
+  </div>
+  <div class="proof-row">
+    <div class="stat"><span class="stat-num">990</span><span class="stat-label">nama terverifikasi</span></div>
+    <div class="stat"><span class="stat-num">19</span><span class="stat-label">asal bahasa &amp; budaya</span></div>
+    <div class="stat"><span class="stat-num">52</span><span class="stat-label">nama dari Al-Qur'an</span></div>
+    <div class="stat"><span class="stat-num">63</span><span class="stat-label">contoh rangkaian nama</span></div>
+  </div>
   <p class="small">Batasan yang jujur: basis kami berisi 990 nama yang sudah diverifikasi — belum semua nama di Indonesia ada di sini, dan untuk nama yang asal-usulnya diperdebatkan para ahli, halamannya menyatakan itu apa adanya.</p>
   <p class="small">Pencarian cepat: <a href="/nama/muhammad/">Muhammad</a> · <a href="/nama/maryam/">Maryam</a> · <a href="/nama/rizky/">Rizky</a> · <a href="/nama/kirana/">Kirana</a> · <a href="/nama/salsabila/">Salsabila</a></p>
+  <div class="hero-visual">
+    <p class="panel-label">Contoh dari basis kami</p>
+    <div class="hero-panel">
+      <div class="hero-visual-grid">
+        <a class="card" href="/nama/muhammad/"><span><span class="tag">Arab</span><span class="tag plain">laki-laki</span></span><span class="card-title">Muhammad</span><span class="card-ex">yang terpuji — nama Nabi Muhammad, nabi terakhir dalam Islam…</span><span class="card-go">Lihat arti nama →</span></a>
+        <div class="combo-card"><div class="combo-name">Muhammad Rizky Pratama</div><p class="combo-parts"><a href="/nama/muhammad/">Muhammad</a> + <a href="/nama/rizky/">Rizky</a> + <a href="/nama/pratama/">Pratama</a></p><p class="combo-meaning">Arti gabungan: yang terpuji, rezeki dari Allah, yang pertama dan utama.</p><p><button type="button" class="fav-btn" data-fav-rangkaian data-nama-lengkap="Muhammad Rizky Pratama" data-arti="yang terpuji, rezeki dari Allah, yang pertama dan utama" data-unsur="muhammad,rizky,pratama">♡ Simpan rangkaian ini</button></p></div>
+      </div>
+    </div>
+  </div>
 </section>
-<section class="checker">
+<section class="band band-tint after-hero">
+  <span class="eyebrow">Generator Rangkaian</span>
   <h2>Buat rangkaian nama</h2>
   <p>Gabungkan 2–3 nama menjadi nama lengkap untuk buah hati Anda — arti gabungannya dihitung langsung dari arti setiap unsurnya.</p>
   <p><a class="btn" href="/rangkaian/">Buka Generator Rangkaian Nama →</a></p>
@@ -56,25 +77,29 @@
     <div class="combo-card"><div class="combo-name">Muhammad Rizky Pratama</div><p class="combo-parts"><a href="/nama/muhammad/">Muhammad</a> + <a href="/nama/rizky/">Rizky</a> + <a href="/nama/pratama/">Pratama</a></p><p class="combo-meaning">Arti gabungan: yang terpuji, rezeki dari Allah, yang pertama dan utama.</p><p><button type="button" class="fav-btn" data-fav-rangkaian data-nama-lengkap="Muhammad Rizky Pratama" data-arti="yang terpuji, rezeki dari Allah, yang pertama dan utama" data-unsur="muhammad,rizky,pratama">♡ Simpan rangkaian ini</button></p></div><div class="combo-card"><div class="combo-name">Muhammad Rizky Ramadhan</div><p class="combo-parts"><a href="/nama/muhammad/">Muhammad</a> + <a href="/nama/rizky/">Rizky</a> + <a href="/nama/ramadhan/">Ramadhan</a></p><p class="combo-meaning">Arti gabungan: yang terpuji, rezeki dari Allah, bulan puasa.</p><p><button type="button" class="fav-btn" data-fav-rangkaian data-nama-lengkap="Muhammad Rizky Ramadhan" data-arti="yang terpuji, rezeki dari Allah, bulan puasa" data-unsur="muhammad,rizky,ramadhan">♡ Simpan rangkaian ini</button></p></div><div class="combo-card"><div class="combo-name">Ahmad Fauzan Akbar</div><p class="combo-parts"><a href="/nama/ahmad/">Ahmad</a> + <a href="/nama/fauzan/">Fauzan</a> + <a href="/nama/akbar/">Akbar</a></p><p class="combo-meaning">Arti gabungan: yang paling terpuji, kemenangan, yang terbesar.</p><p><button type="button" class="fav-btn" data-fav-rangkaian data-nama-lengkap="Ahmad Fauzan Akbar" data-arti="yang paling terpuji, kemenangan, yang terbesar" data-unsur="ahmad,fauzan,akbar">♡ Simpan rangkaian ini</button></p></div>
   </div>
 </section>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Cari dari Arti</span>
   <h2>Cari nama dari artinya</h2>
   <p>Sudah tahu arti yang Anda inginkan untuk buah hati? Balik cara mencarinya: ketik kata artinya — misalnya cahaya, kuat, atau sabar — dan lihat semua nama yang arti resminya mengandung kata itu.</p>
   <p><a class="btn" href="/cari-arti/">Cari Nama dari Artinya →</a></p>
 </section>
-<section>
+<section class="band band-tint">
+  <span class="eyebrow">Nama Islami</span>
   <h2>Nama Islami yang banyak dicari</h2>
   <div class="cards">
     <a class="card" href="/nama/muhammad/"><span><span class="tag">Arab</span><span class="tag plain">laki-laki</span></span><span class="card-title">Muhammad</span><span class="card-ex">yang terpuji — nama Nabi Muhammad, nabi terakhir dalam Islam…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/ahmad/"><span><span class="tag">Arab</span><span class="tag plain">laki-laki</span></span><span class="card-title">Ahmad</span><span class="card-ex">yang paling terpuji — salah satu nama Nabi Muhammad, disebut dalam Al-Qur'an…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/rizky/"><span><span class="tag">Indonesia</span><span class="tag plain">laki-laki dan perempuan</span></span><span class="card-title">Rizky</span><span class="card-ex">ejaan populer di Indonesia dari Rizki — rezeki dan karunia dari Allah…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/ibrahim/"><span><span class="tag">Ibrani</span><span class="tag plain">laki-laki</span></span><span class="card-title">Ibrahim</span><span class="card-ex">bapak banyak bangsa — Nabi Ibrahim, bapak para nabi…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/yusuf/"><span><span class="tag">Ibrani</span><span class="tag plain">laki-laki</span></span><span class="card-title">Yusuf</span><span class="card-ex">Allah menambah — Nabi Yusuf yang terkenal dengan ketampanan dan kesabarannya…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/pratama/"><span><span class="tag">Sanskerta</span><span class="tag plain">laki-laki dan perempuan</span></span><span class="card-title">Pratama</span><span class="card-ex">yang pertama dan utama — sangat lazim dalam rangkaian nama Indonesia…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/galih/"><span><span class="tag">Jawa</span><span class="tag plain">laki-laki</span></span><span class="card-title">Galih</span><span class="card-ex">hati; juga berarti inti kayu yang keras dan kuat…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/satria/"><span><span class="tag">Sanskerta</span><span class="tag plain">laki-laki</span></span><span class="card-title">Satria</span><span class="card-ex">ksatria; prajurit bangsawan yang gagah…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/maryam/"><span><span class="tag">Ibrani</span><span class="tag plain">perempuan</span></span><span class="card-title">Maryam</span><span class="card-ex">Maryam, ibu Nabi Isa — satu-satunya perempuan yang disebut namanya dalam Al-Qur'an dan menjadi nama surat; arti asal namanya diper…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/fatimah/"><span><span class="tag">Arab</span><span class="tag plain">perempuan</span></span><span class="card-title">Fatimah</span><span class="card-ex">dari kata yang berarti 'menyapih' — Fatimah Az-Zahra, putri Nabi Muhammad…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/khadijah/"><span><span class="tag">Arab</span><span class="tag plain">perempuan</span></span><span class="card-title">Khadijah</span><span class="card-ex">dari kata yang berarti 'lahir sebelum waktunya' — Khadijah binti Khuwailid, istri pertama Nabi Muhammad…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/aisyah/"><span><span class="tag">Arab</span><span class="tag plain">perempuan</span></span><span class="card-title">Aisyah</span><span class="card-ex">yang hidup; kehidupan — Aisyah binti Abu Bakar, istri Nabi Muhammad…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/zahra/"><span><span class="tag">Arab</span><span class="tag plain">perempuan</span></span><span class="card-title">Zahra</span><span class="card-ex">bercahaya dan berseri — dari gelar Fatimah Az-Zahra…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/kirana/"><span><span class="tag">Sanskerta</span><span class="tag plain">perempuan</span></span><span class="card-title">Kirana</span><span class="card-ex">sinar cahaya yang indah…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/salsabila/"><span><span class="tag">Arab</span><span class="tag plain">perempuan</span></span><span class="card-title">Salsabila</span><span class="card-ex">nama mata air di surga yang disebut dalam Al-Qur'an (surat Al-Insan)…</span><span class="card-go">Lihat arti nama →</span></a><a class="card" href="/nama/cantika/"><span><span class="tag">Indonesia</span><span class="tag plain">perempuan</span></span><span class="card-title">Cantika</span><span class="card-ex">bentuk modern dari kata 'cantik' — yang cantik jelita…</span><span class="card-go">Lihat arti nama →</span></a>
   </div>
 </section>
 <div class="ad-slot" data-slot="home-after-popular"></div>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Nama Favorit</span>
   <h2>Nama favorit Anda</h2>
   <p>Nama dan rangkaian yang Anda simpan tersimpan <strong>hanya di perangkat ini</strong> — tanpa akun, tanpa dikirim ke mana pun. Buka kembali kapan saja lewat halaman <a href="/favorit/">Nama Favorit</a>.</p>
   <div class="cards" data-fav-list-nama></div>
   <div class="combo-grid" data-fav-list-rangkaian></div>
 </section>
-<section>
+<section class="band band-tint">
+  <span class="eyebrow">Daftar Nama</span>
   <h2>Daftar untuk memilih nama</h2>
   <div class="cards">
     <a class="card" href="/daftar/islami-laki-laki/"><span class="card-title">Nama Islami laki-laki</span><span class="card-ex">450 nama bayi laki-laki Islami, dari nama para nabi sampai nama Arab klasik dan modern.</span><span class="card-go">Lihat daftar →</span></a>
@@ -87,11 +112,13 @@
     <a class="card" href="/asal/"><span class="card-title">Nama menurut asal</span><span class="card-ex">Arab, Jawa, Sanskerta, Ibrani, Persia, Sunda, dan lainnya — telusuri nama dari akarnya.</span><span class="card-go">Lihat asal nama →</span></a>
   </div>
 </section>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Telusuri</span>
   <h2>Telusuri dari A sampai Z</h2>
   <p class="az"><a href="/huruf/a/">A</a> · <a href="/huruf/b/">B</a> · <a href="/huruf/c/">C</a> · <a href="/huruf/d/">D</a> · <a href="/huruf/e/">E</a> · <a href="/huruf/f/">F</a> · <a href="/huruf/g/">G</a> · <a href="/huruf/h/">H</a> · <a href="/huruf/i/">I</a> · <a href="/huruf/j/">J</a> · <a href="/huruf/k/">K</a> · <a href="/huruf/l/">L</a> · <a href="/huruf/m/">M</a> · <a href="/huruf/n/">N</a> · <a href="/huruf/o/">O</a> · <a href="/huruf/p/">P</a> · <a href="/huruf/q/">Q</a> · <a href="/huruf/r/">R</a> · <a href="/huruf/s/">S</a> · <a href="/huruf/t/">T</a> · <a href="/huruf/u/">U</a> · <a href="/huruf/v/">V</a> · <a href="/huruf/w/">W</a> · <a href="/huruf/x/">X</a> · <a href="/huruf/y/">Y</a> · <a href="/huruf/z/">Z</a></p>
 </section>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Sering Diajukan</span>
   <h2>Pertanyaan yang sering diajukan</h2>
   <h3>Apa itu rangkaian nama?</h3>
   <p>Rangkaian nama adalah gabungan dua atau tiga nama yang disusun menjadi satu nama lengkap — kebiasaan yang sangat lazim di Indonesia. Setiap unsur rangkaian punya arti sendiri, dan arti keseluruhan nama adalah gabungan arti unsur-unsurnya. Di halaman Rangkaian Nama, Anda bisa membuat rangkaian sendiri dan membaca arti gabungannya.</p>
@@ -101,6 +128,13 @@
   <p>Ya. 52 nama di basis kami bertanda khusus 'disebut dalam Al-Qur'an' — nama tokoh yang disebut namanya secara eksplisit di dalam Al-Qur'an, seperti Muhammad, Maryam, Ibrahim, dan Yusuf. Nama Islami lain yang tidak disebut secara eksplisit tetap kami sediakan dengan tanda 'Islami'.</p>
   <h3>Apa fokus situs ini?</h3>
   <p>Hanya arti dan asal-usul nama, disajikan sejelas mungkin: arti lengkap, arti ringkas, asal bahasa/budaya, varian ejaan, nama-nama mirip, dan contoh rangkaian. Itu saja — tanpa tambahan apa pun.</p>
+</section>
+<section class="band band-deep on-deep">
+  <span class="eyebrow">Nama Bayi</span>
+  <h2>Arti nama bayi, tanpa karangan.</h2>
+  <p>Cari arti nama buah hati Anda dari 990 nama terverifikasi — lengkap dengan asal, varian, dan rangkaian nama beserta arti gabungannya.</p>
+  <p><a class="btn white" href="/nama/">Cari Nama Bayi →</a></p>
+  <p class="small">Batasan yang jujur: basis kami berisi 990 nama yang sudah diverifikasi — belum semua nama di Indonesia ada di sini, dan arti yang asal-usulnya diperdebatkan para ahli dinyatakan apa adanya di halamannya.</p>
 </section>
 <div class="ad-slot" data-slot="page-bottom"></div>
 </main>

@@ -108,6 +108,9 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -396,22 +399,40 @@ FAQ_LD = ('<script type="application/ld+json">' + json.dumps({
     "@context": "https://schema.org", "@type": "FAQPage",
     "mainEntity": [{"@type": "Question", "name": q,
                     "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQ_ITEMS]}, ensure_ascii=False) + '</script>')
-FAQ_HTML = "<section>\n  <h2>Pertanyaan yang sering diajukan</h2>\n" + "".join(
+FAQ_HTML = "<section class=\"page-section\">\n  <span class=\"eyebrow\">Sering Diajukan</span>\n  <h2>Pertanyaan yang sering diajukan</h2>\n" + "".join(
     f"  <h3>{esc(q)}</h3>\n  <p>{esc(a)}</p>\n" for q, a in FAQ_ITEMS) + "</section>"
 
 PAGES["index.html"] = page(
     "Nama Bayi — Arti Nama Bayi Islami & Indonesia, Plus Rangkaian Nama",
     f"Cari arti {len(NAMES)} nama bayi: nama Islami laki-laki dan perempuan, nama dari Al-Qur'an, nama Jawa dan Indonesia — lengkap dengan asal, varian, dan generator rangkaian nama 2–3 kata beserta arti gabungannya.",
     "/", f"""
-<section class="hero">
+<section class="hero hero-home on-deep">
   <span class="kicker">{len(NAMES)} nama · {len(ORIGINS)} asal · {len(quran_names)} nama dari Al-Qur'an</span>
-  <h1>Arti <span class="hl">nama bayi</span></h1>
+  <h1>Arti <span class="hl">nama bayi</span> untuk buah hati Anda.</h1>
   <p class="lede">Ketik sebuah nama dan temukan artinya dalam hitungan detik — arti lengkap, asal-usul, varian ejaan, dan nama yang mirip. Semua arti mengikuti etimologi yang mapan, tanpa karangan. <strong>Gratis, tanpa perlu daftar.</strong></p>
-  {search_box()}
+  <div class="hero-search">
+    {search_box()}
+  </div>
+  <div class="proof-row">
+    <div class="stat"><span class="stat-num">{len(NAMES)}</span><span class="stat-label">nama terverifikasi</span></div>
+    <div class="stat"><span class="stat-num">{len(ORIGINS)}</span><span class="stat-label">asal bahasa &amp; budaya</span></div>
+    <div class="stat"><span class="stat-num">{len(quran_names)}</span><span class="stat-label">nama dari Al-Qur'an</span></div>
+    <div class="stat"><span class="stat-num">{len(COMBOS_2_OK) + len(COMBOS_3_OK)}</span><span class="stat-label">contoh rangkaian nama</span></div>
+  </div>
   <p class="small">Batasan yang jujur: basis kami berisi {len(NAMES)} nama yang sudah diverifikasi — belum semua nama di Indonesia ada di sini, dan untuk nama yang asal-usulnya diperdebatkan para ahli, halamannya menyatakan itu apa adanya.</p>
   <p class="small">Pencarian cepat: <a href="/nama/muhammad/">Muhammad</a> · <a href="/nama/maryam/">Maryam</a> · <a href="/nama/rizky/">Rizky</a> · <a href="/nama/kirana/">Kirana</a> · <a href="/nama/salsabila/">Salsabila</a></p>
+  <div class="hero-visual">
+    <p class="panel-label">Contoh dari basis kami</p>
+    <div class="hero-panel">
+      <div class="hero-visual-grid">
+        {name_card(BY_NAME['Muhammad'])}
+        {combo_html(COMBOS_3_OK[0])}
+      </div>
+    </div>
+  </div>
 </section>
-<section class="checker">
+<section class="band band-tint after-hero">
+  <span class="eyebrow">Generator Rangkaian</span>
   <h2>Buat rangkaian nama</h2>
   <p>Gabungkan 2–3 nama menjadi nama lengkap untuk buah hati Anda — arti gabungannya dihitung langsung dari arti setiap unsurnya.</p>
   <p><a class="btn" href="/rangkaian/">Buka Generator Rangkaian Nama →</a></p>
@@ -419,25 +440,29 @@ PAGES["index.html"] = page(
     {''.join(combo_html(p) for p in COMBOS_3_OK[:3])}
   </div>
 </section>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Cari dari Arti</span>
   <h2>Cari nama dari artinya</h2>
   <p>Sudah tahu arti yang Anda inginkan untuk buah hati? Balik cara mencarinya: ketik kata artinya — misalnya cahaya, kuat, atau sabar — dan lihat semua nama yang arti resminya mengandung kata itu.</p>
   <p><a class="btn" href="/cari-arti/">Cari Nama dari Artinya →</a></p>
 </section>
-<section>
+<section class="band band-tint">
+  <span class="eyebrow">Nama Islami</span>
   <h2>Nama Islami yang banyak dicari</h2>
   <div class="cards">
     {''.join(name_card(e) for e in pop_m + pop_f)}
   </div>
 </section>
 <div class="ad-slot" data-slot="home-after-popular"></div>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Nama Favorit</span>
   <h2>Nama favorit Anda</h2>
   <p>Nama dan rangkaian yang Anda simpan tersimpan <strong>hanya di perangkat ini</strong> — tanpa akun, tanpa dikirim ke mana pun. Buka kembali kapan saja lewat halaman <a href="/favorit/">Nama Favorit</a>.</p>
   <div class="cards" data-fav-list-nama></div>
   <div class="combo-grid" data-fav-list-rangkaian></div>
 </section>
-<section>
+<section class="band band-tint">
+  <span class="eyebrow">Daftar Nama</span>
   <h2>Daftar untuk memilih nama</h2>
   <div class="cards">
     <a class="card" href="/daftar/islami-laki-laki/"><span class="card-title">Nama Islami laki-laki</span><span class="card-ex">{len(islami_m)} nama bayi laki-laki Islami, dari nama para nabi sampai nama Arab klasik dan modern.</span><span class="card-go">Lihat daftar →</span></a>
@@ -450,11 +475,19 @@ PAGES["index.html"] = page(
     <a class="card" href="/asal/"><span class="card-title">Nama menurut asal</span><span class="card-ex">Arab, Jawa, Sanskerta, Ibrani, Persia, Sunda, dan lainnya — telusuri nama dari akarnya.</span><span class="card-go">Lihat asal nama →</span></a>
   </div>
 </section>
-<section>
+<section class="page-section">
+  <span class="eyebrow">Telusuri</span>
   <h2>Telusuri dari A sampai Z</h2>
   <p class="az">{' · '.join(f'<a href="/huruf/{l.lower()}/">{l}</a>' for l in LETTERS)}</p>
 </section>
 {FAQ_HTML}
+<section class="band band-deep on-deep">
+  <span class="eyebrow">Nama Bayi</span>
+  <h2>Arti nama bayi, tanpa karangan.</h2>
+  <p>Cari arti nama buah hati Anda dari {len(NAMES)} nama terverifikasi — lengkap dengan asal, varian, dan rangkaian nama beserta arti gabungannya.</p>
+  <p><a class="btn white" href="/nama/">Cari Nama Bayi →</a></p>
+  <p class="small">Batasan yang jujur: basis kami berisi {len(NAMES)} nama yang sudah diverifikasi — belum semua nama di Indonesia ada di sini, dan arti yang asal-usulnya diperdebatkan para ahli dinyatakan apa adanya di halamannya.</p>
+</section>
 """, FAQ_LD, scripts='<script src="/assets/js/search-index.js" defer></script><script src="/assets/js/app.js" defer></script>')
 
 # ------------------------------------------------------------------ halaman nama
