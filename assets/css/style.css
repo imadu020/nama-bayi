@@ -180,3 +180,22 @@ ol.rank li{margin:.5em 0}
   .site-head nav{margin-left:0}
   .hero-home h1{font-size:2.4rem}
 }
+
+/* ---------- Pass 2 refinement (8 Dec): focus/selection finish, type balance,
+   360px grid guards, side-bar retirement, token alignment, reduced motion ---------- */
+::selection{background:var(--tint-2);color:var(--brand-ink)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+button,input,select,textarea{font:inherit}
+h1,h2{text-wrap:balance}
+.cards,.combo-grid,.sister-grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.note-box{border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s2) var(--s3)}
+.warn-box{border:1px solid #ecd9a0;border-radius:var(--r-m);padding:var(--s2) var(--s3)}
+.fact{padding:var(--s2) var(--s3)}
+@media (max-width:640px){
+  table.data{font-size:.9rem}
+  table.data th,table.data td{padding:7px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .btn,.card,.fav-btn,.searchrow button{transition:none}
+  .btn:hover,.card:hover{transform:none}
+}
