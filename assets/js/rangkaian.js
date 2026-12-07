@@ -79,12 +79,17 @@ if (typeof window !== "undefined" && typeof document !== "undefined") {
         var links = parts.map(function (p) {
           return '<a href="/nama/' + p.s + '/">' + p.n + "</a>";
         }).join(" + ");
+        var unsur = parts.map(function (p) { return p.s; }).join(",");
         html += '<div class="combo-card"><div class="combo-name">' + key + "</div>" +
           '<p class="combo-parts">' + links + "</p>" +
-          '<p class="combo-meaning">Arti gabungan: ' + RBCore.artiGabungan(parts) + ".</p></div>";
+          '<p class="combo-meaning">Arti gabungan: ' + RBCore.artiGabungan(parts) + ".</p>" +
+          '<p><button type="button" class="fav-btn" data-fav-rangkaian data-nama-lengkap="' + key +
+          '" data-arti="' + RBCore.artiGabungan(parts) + '" data-unsur="' + unsur +
+          '">♡ Simpan rangkaian ini</button></p></div>';
         made++;
       }
       out.innerHTML = html || '<p class="small">Tidak ada rangkaian untuk pilihan itu — coba huruf lain.</p>';
+      document.dispatchEvent(new Event("namabayi:rendered"));
     }
     btn.addEventListener("click", render);
     ["g-gender", "g-count", "g-letter"].forEach(function (id) {

@@ -99,6 +99,7 @@ for p in ["index.html", "nama/index.html", "rangkaian/index.html", "asal/index.h
           "daftar/islami-perempuan/index.html", "daftar/dari-al-quran/index.html",
           "daftar/nama-2-kata/index.html", "daftar/nama-3-kata/index.html",
           "daftar/jawa/index.html", "daftar/modern/index.html",
+          "favorit/index.html", "assets/js/favorit.js",
           "tentang/index.html", "privasi/index.html", "404.html",
           "assets/js/search-index.js", "assets/js/rangkaian-data.js",
           "assets/js/rangkaian.js", "assets/js/app.js", "assets/js/ads.js",
@@ -112,6 +113,28 @@ check(len(data) == len(B.NAMES), "data rangkaian tidak selaras")
 bym = {d["s"]: d for d in data}
 for e in B.NAMES[:50]:
     check(bym[e["slug"]]["m"] == e["short"], f"arti ringkas {e['slug']} tidak selaras")
+
+# 9) Wave 4: favorit + struktur slot iklan dalam konten
+fav = read("favorit/index.html")
+check("data-fav-list-nama" in fav and "data-fav-list-rangkaian" in fav,
+      "favorit: wadah daftar simpanan hilang")
+check("hanya di perangkat ini" in fav, "favorit: label hanya-di-perangkat hilang")
+muh2 = read("nama/muhammad/index.html")
+check('data-fav-nama="muhammad"' in muh2, "muhammad: tombol simpan favorit hilang")
+check('data-slot="name-after-meaning"' in muh2, "muhammad: slot setelah arti hilang")
+home = read("index.html")
+check('data-slot="home-after-popular"' in home, "beranda: slot setelah daftar populer hilang")
+check("Gratis, tanpa perlu daftar" in home, "beranda: kata gratis hilang")
+lst = read("daftar/islami-laki-laki/index.html")
+check('data-slot="list-mid"' in lst, "daftar: slot tengah daftar hilang")
+gen = read("rangkaian/index.html")
+check('data-slot="generator-below-results"' in gen, "generator: slot di bawah hasil hilang")
+check("data-fav-rangkaian" in gen or "data-fav-list-rangkaian" in gen,
+      "generator: fitur simpan rangkaian hilang")
+adsjs = read("assets/js/ads.js")
+for slot in ["page-top", "page-bottom", "home-after-popular", "name-after-meaning",
+             "list-mid", "generator-below-results"]:
+    check(f'"{slot}": ""' in adsjs, f"ads.js: kunci slot {slot} harus ada dan kosong (belum terdaftar)")
 
 if fails:
     print(f"GAGAL {len(fails)} uji:")

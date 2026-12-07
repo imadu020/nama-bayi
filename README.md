@@ -9,7 +9,9 @@ dari arti setiap unsurnya.
   (Arab, Jawa, Sanskerta, Ibrani, Persia, Sunda, Melayu, …)
 - **55 nama bertanda "disebut dalam Al-Qur'an"** — hanya nama yang
   disebut namanya secara eksplisit di dalam Al-Qur'an
-- 1.050 halaman statis hasil generate · warna merek emas keras `#B58900`
+- 1.051 halaman statis hasil generate · warna merek emas keras `#B58900`
+- **Nama favorit**: simpan nama & rangkaian favorit di perangkat
+  pengunjung sendiri (localStorage, tanpa akun) — halaman `/favorit/`
 - Fokus situs hanya arti dan asal-usul nama
 
 ## Struktur

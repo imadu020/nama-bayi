@@ -1,13 +1,22 @@
 /* Nama Bayi — pemuat iklan (pola armada).
-   Struktur slot sudah terpasang (page-top = posisi leaderboard,
-   page-bottom = banner + native). Pendaftaran Adsterra untuk situs
-   ini adalah langkah konsol yang masih terutang — sampai kodenya
-   dipasang di sini, slot kosong menghapus dirinya sendiri dan tidak
-   ada apa pun yang tampil. TANPA popunder, TANPA social bar. */
+   Struktur slot sudah terpasang: page-top (posisi leaderboard),
+   page-bottom (banner + native), home-after-popular (beranda, setelah
+   daftar populer), name-after-meaning (halaman nama, setelah arti),
+   list-mid (halaman daftar, di tengah daftar), generator-below-results
+   (halaman generator, di bawah hasil). Semua slot berlabel, sebaris
+   dengan konten, tidak menutupi dan tidak menyamar. Pendaftaran
+   Adsterra untuk situs ini adalah langkah konsol yang masih terutang
+   (lihat CHAIN_OWED.md) — sampai kodenya dipasang di sini, slot kosong
+   menghapus dirinya sendiri dan tidak ada apa pun yang tampil.
+   TANPA popunder, TANPA social bar. */
 window.ADS_CONFIG = {
   slots: {
     "page-top": "",
-    "page-bottom": ""
+    "page-bottom": "",
+    "home-after-popular": "",
+    "name-after-meaning": "",
+    "list-mid": "",
+    "generator-below-results": ""
   }
 };
 (function () {

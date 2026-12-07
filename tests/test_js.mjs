@@ -9,6 +9,7 @@ const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const require = createRequire(import.meta.url);
 const NBCore = require(path.join(ROOT, "assets/js/app.js"));
 const RBCore = require(path.join(ROOT, "assets/js/rangkaian.js"));
+const FavCore = require(path.join(ROOT, "assets/js/favorit.js"));
 
 function loadData(file, globalName) {
   const src = readFileSync(path.join(ROOT, "assets/js", file), "utf8");
@@ -68,6 +69,31 @@ for (const gender of ["M", "F"]) {
 for (let seed = 1; seed <= 20; seed++) {
   const parts = RBCore.buatSatu(RDATA, "F", 3, "S", rng(seed * 7));
   if (parts) check(parts[0].s.charAt(0).toUpperCase() === "S", "huruf awal harus S");
+}
+
+// --- favorit (localStorage, hanya di perangkat) ---
+function stubStore() {
+  const m = {};
+  return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } };
+}
+{
+  const st = stubStore();
+  check(FavCore.daftarNama(st).length === 0, "favorit nama awalnya kosong");
+  check(FavCore.toggleNama(st, "muhammad") === true, "simpan nama harus true");
+  check(FavCore.isNama(st, "muhammad"), "nama tersimpan harus terbaca");
+  check(FavCore.toggleNama(st, "kirana") === true, "simpan nama kedua");
+  check(FavCore.daftarNama(st).length === 2, "dua nama tersimpan");
+  check(FavCore.toggleNama(st, "muhammad") === false, "ketuk lagi harus membatalkan");
+  check(!FavCore.isNama(st, "muhammad") && FavCore.daftarNama(st).length === 1, "nama terhapus dari favorit");
+  const item = { nama: "Muhammad Rizky Pratama", arti: "terpuji, rezeki, utama", unsur: ["muhammad", "rizky", "pratama"] };
+  check(FavCore.toggleRangkaian(st, item) === true, "simpan rangkaian harus true");
+  check(FavCore.isRangkaian(st, "Muhammad Rizky Pratama"), "rangkaian tersimpan harus terbaca");
+  const saved = FavCore.daftarRangkaian(st)[0];
+  check(saved.arti === item.arti && saved.unsur.length === 3, "arti gabungan & unsur rangkaian tersimpan utuh");
+  check(FavCore.toggleRangkaian(st, item) === false, "ketuk lagi rangkaian harus membatalkan");
+  check(FavCore.daftarRangkaian(st).length === 0, "rangkaian terhapus dari favorit");
+  const rusak = { getItem: () => "{bukan json", setItem: () => {} };
+  check(FavCore.daftarNama(rusak).length === 0, "data simpanan rusak harus dibaca sebagai kosong");
 }
 
 if (fails) { console.log(`${fails} uji JS GAGAL`); process.exit(1); }

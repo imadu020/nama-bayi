@@ -69,6 +69,7 @@ LETTERS = sorted({e["slug"][0].upper() for e in NAMES})
 G_WORD = {"M": "laki-laki", "F": "perempuan", "U": "laki-laki dan perempuan (uniseks)"}
 
 NAV = [("Cari Nama", "/nama/"), ("Rangkaian Nama", "/rangkaian/"),
+       ("Nama Favorit", "/favorit/"),
        ("Nama Islami", "/daftar/islami-laki-laki/"), ("Dari Al-Qur'an", "/daftar/dari-al-quran/"),
        ("Asal Nama", "/asal/"), ("Tentang", "/tentang/")]
 
@@ -232,6 +233,7 @@ def foot(with_directory=False):
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
+<script src="/assets/js/favorit.js" defer></script>
 </body>
 </html>
 """
@@ -323,9 +325,13 @@ def combo_html(parts):
     full = " ".join(p["name"] for p in parts)
     combined = ", ".join(p["short"] for p in parts)
     links = " + ".join(f'<a href="/nama/{p["slug"]}/">{esc(p["name"])}</a>' for p in parts)
+    unsur = ",".join(p["slug"] for p in parts)
     return (f'<div class="combo-card"><div class="combo-name">{esc(full)}</div>'
             f'<p class="combo-parts">{links}</p>'
-            f'<p class="combo-meaning">Arti gabungan: {esc(combined)}.</p></div>')
+            f'<p class="combo-meaning">Arti gabungan: {esc(combined)}.</p>'
+            f'<p><button type="button" class="fav-btn" data-fav-rangkaian '
+            f'data-nama-lengkap="{esc(full)}" data-arti="{esc(combined)}" data-unsur="{unsur}">'
+            f'♡ Simpan rangkaian ini</button></p></div>')
 
 
 def combos_with(e):
@@ -383,8 +389,9 @@ PAGES["index.html"] = page(
 <section class="hero">
   <span class="kicker">{len(NAMES)} nama · {len(ORIGINS)} asal · {len(quran_names)} nama dari Al-Qur'an</span>
   <h1>Arti <span class="hl">nama bayi</span></h1>
-  <p class="lede">Ketik sebuah nama dan temukan artinya dalam hitungan detik — arti lengkap, asal-usul, varian ejaan, dan nama yang mirip. Semua arti mengikuti etimologi yang mapan, tanpa karangan.</p>
+  <p class="lede">Ketik sebuah nama dan temukan artinya dalam hitungan detik — arti lengkap, asal-usul, varian ejaan, dan nama yang mirip. Semua arti mengikuti etimologi yang mapan, tanpa karangan. <strong>Gratis, tanpa perlu daftar.</strong></p>
   {search_box()}
+  <p class="small">Batasan yang jujur: basis kami berisi {len(NAMES)} nama yang sudah diverifikasi — belum semua nama di Indonesia ada di sini, dan untuk nama yang asal-usulnya diperdebatkan para ahli, halamannya menyatakan itu apa adanya.</p>
   <p class="small">Pencarian cepat: <a href="/nama/muhammad/">Muhammad</a> · <a href="/nama/maryam/">Maryam</a> · <a href="/nama/rizky/">Rizky</a> · <a href="/nama/kirana/">Kirana</a> · <a href="/nama/salsabila/">Salsabila</a></p>
 </section>
 <section class="checker">
@@ -400,6 +407,13 @@ PAGES["index.html"] = page(
   <div class="cards">
     {''.join(name_card(e) for e in pop_m + pop_f)}
   </div>
+</section>
+<div class="ad-slot" data-slot="home-after-popular"></div>
+<section>
+  <h2>Nama favorit Anda</h2>
+  <p>Nama dan rangkaian yang Anda simpan tersimpan <strong>hanya di perangkat ini</strong> — tanpa akun, tanpa dikirim ke mana pun. Buka kembali kapan saja lewat halaman <a href="/favorit/">Nama Favorit</a>.</p>
+  <div class="cards" data-fav-list-nama></div>
+  <div class="combo-grid" data-fav-list-rangkaian></div>
 </section>
 <section>
   <h2>Daftar untuk memilih nama</h2>
@@ -484,6 +498,8 @@ for e in NAMES:
   <h1>{esc(e['name'])}</h1>
   {badges_html}
   <p class="lede">{esc(e['meaning'])}</p>
+  <p><button type="button" class="fav-btn" data-fav-nama="{e['slug']}">♡ Simpan sebagai nama favorit</button>
+  <span class="small">Tersimpan hanya di perangkat ini.</span></p>
 </section>
 <div class="fact-grid">
   <div class="fact"><div class="f-label">Arti ringkas</div><div class="f-value">{esc(e['short'])}</div></div>
@@ -496,6 +512,7 @@ for e in NAMES:
   <p>{esc(e['name'])} adalah nama untuk {esc(g_word)} yang berasal dari {esc(e['origin'])} dan berarti {esc(e['meaning'])}. Nama ini satu dari {len(NAMES)} nama dalam basis kami — setiap arti diverifikasi dari kamus nama dan rujukan etimologi, tanpa karangan.</p>
   {variants_html}
 </section>
+<div class="ad-slot" data-slot="name-after-meaning"></div>
 <section>
   <h2>Pertanyaan tentang nama {esc(e['name'])}</h2>
   {''.join(f'<h3>{esc(q)}</h3><p>{esc(a)}</p>' for q, a in faq)}
@@ -588,6 +605,7 @@ def list_page(slug, title, desc, kicker, lede, group, extra=""):
         "itemListElement": [{"@type": "ListItem", "position": i + 1,
                              "url": BASE + f"/nama/{e['slug']}/", "name": e["name"]}
                             for i, e in enumerate(group)]}, ensure_ascii=False) + '</script>')
+    half = (len(group) + 1) // 2
     return page(title, desc, f"/daftar/{slug}/", f"""
 <section class="hero">
   <span class="kicker">{kicker}</span>
@@ -595,7 +613,9 @@ def list_page(slug, title, desc, kicker, lede, group, extra=""):
   <p class="lede">{lede}</p>
 </section>
 {extra}
-<div class="cards">{''.join(name_card(e) for e in group)}</div>
+<div class="cards">{''.join(name_card(e) for e in group[:half])}</div>
+<div class="ad-slot" data-slot="list-mid"></div>
+<div class="cards">{''.join(name_card(e) for e in group[half:])}</div>
 """, items_ld + breadcrumb_ld([(BRAND, "/"), (title.split(' — ')[0], f"/daftar/{slug}/")]))
 
 PAGES["daftar/islami-laki-laki/index.html"] = list_page(
@@ -635,7 +655,9 @@ PAGES["daftar/jawa/index.html"] = list_page(
     jawa_names)
 
 def combo_list_page(slug, title, desc, kicker, lede, combos):
-    cards = "".join(combo_html(p) for p in combos)
+    half = (len(combos) + 1) // 2
+    cards = "".join(combo_html(p) for p in combos[:half])
+    cards2 = "".join(combo_html(p) for p in combos[half:])
     return page(title, desc, f"/daftar/{slug}/", f"""
 <section class="hero">
   <span class="kicker">{kicker}</span>
@@ -643,6 +665,8 @@ def combo_list_page(slug, title, desc, kicker, lede, combos):
   <p class="lede">{lede}</p>
 </section>
 <div class="combo-grid">{cards}</div>
+<div class="ad-slot" data-slot="list-mid"></div>
+<div class="combo-grid">{cards2}</div>
 <section>
   <h2>Buat rangkaian Anda sendiri</h2>
   <p>Contoh di atas hanya sebagian kecil. Dengan generator rangkaian, Anda bisa menyusun kombinasi dari {len(NAMES)} nama dalam basis kami dan membaca arti gabungannya seketika.</p>
@@ -703,7 +727,13 @@ PAGES["rangkaian/index.html"] = page(
   </div>
   <p><button class="btn" id="g-go" type="button">Buat Rangkaian Baru</button></p>
   <div id="g-results" class="combo-grid"></div>
-  <p class="small">Setiap unsur rangkaian terhubung ke halaman artinya — ketuk nama unsur untuk membaca arti lengkap dan asal-usulnya.</p>
+  <p class="small">Setiap unsur rangkaian terhubung ke halaman artinya — ketuk nama unsur untuk membaca arti lengkap dan asal-usulnya. Rangkaian yang Anda sukai bisa disimpan dengan tombol "Simpan rangkaian ini" — tersimpan hanya di perangkat ini.</p>
+</section>
+<div class="ad-slot" data-slot="generator-below-results"></div>
+<section>
+  <h2>Rangkaian favorit Anda</h2>
+  <div class="combo-grid" data-fav-list-rangkaian></div>
+  <p class="small">Semua simpanan favorit ada di halaman <a href="/favorit/">Nama Favorit</a>.</p>
 </section>
 <section>
   <h2>Contoh rangkaian 3 kata</h2>
@@ -712,6 +742,31 @@ PAGES["rangkaian/index.html"] = page(
 </section>
 """, breadcrumb_ld([(BRAND, "/"), ("Rangkaian Nama", "/rangkaian/")]),
     scripts='<script src="/assets/js/rangkaian-data.js" defer></script><script src="/assets/js/rangkaian.js" defer></script>')
+
+# ------------------------------------------------------------------ nama favorit
+PAGES["favorit/index.html"] = page(
+    "Nama Favorit — nama & rangkaian simpanan Anda | Nama Bayi",
+    "Nama bayi dan rangkaian nama yang Anda simpan sebagai favorit — tersimpan hanya di perangkat ini, tanpa akun dan tanpa pendaftaran.",
+    "/favorit/", f"""
+<section class="hero">
+  <span class="kicker">Nama favorit</span>
+  <h1>Nama <span class="hl">favorit</span> Anda</h1>
+  <p class="lede">Semua nama dan rangkaian yang Anda simpan ada di sini. Simpanan ini <strong>hanya ada di perangkat ini</strong> (di penyimpanan peramban Anda) — tidak ada akun, tidak dikirim ke server, dan hilang bila Anda menghapus data peramban. Gratis, seperti seluruh situs ini.</p>
+</section>
+<section>
+  <h2>Nama yang Anda simpan</h2>
+  <div class="cards" data-fav-list-nama></div>
+</section>
+<section>
+  <h2>Rangkaian yang Anda simpan</h2>
+  <div class="combo-grid" data-fav-list-rangkaian></div>
+</section>
+<section>
+  <h2>Belum menemukan nama yang pas?</h2>
+  <p><a class="btn" href="/nama/">Cari di antara {len(NAMES)} nama →</a> <a class="btn dark" href="/rangkaian/">Buat rangkaian nama →</a></p>
+</section>
+""", breadcrumb_ld([(BRAND, "/"), ("Nama Favorit", "/favorit/")]),
+    scripts='<script src="/assets/js/search-index.js" defer></script>')
 
 # ------------------------------------------------------------------ tentang / privasi / 404
 PAGES["tentang/index.html"] = page(
@@ -750,6 +805,7 @@ PAGES["privasi/index.html"] = page(
   <ul class="notes">
     <li>Nama Bayi <strong>tidak punya akun pengguna</strong> dan tidak meminta nama, e-mail, atau nomor telepon Anda.</li>
     <li>Pencarian nama dan generator rangkaian berjalan <strong>di peramban Anda sendiri</strong>: apa yang Anda ketik tidak dikirim ke kami.</li>
+    <li>Nama dan rangkaian favorit yang Anda simpan tersimpan <strong>hanya di perangkat Anda sendiri</strong> (penyimpanan lokal peramban / localStorage) — kami tidak menerima, melihat, atau menyimpan daftar favorit Anda di server mana pun.</li>
     <li>Kami memakai statistik kunjungan anonim (halaman apa yang dibuka) untuk memutuskan nama apa yang perlu ditambahkan.</li>
     <li>Bila iklan diaktifkan, iklan akan dilayani oleh jaringan iklan (Adsterra) yang dapat memakai cookie-nya sendiri sesuai kebijakannya. Ruang iklan di situs ini kosong sampai saat itu.</li>
     <li>Tautan ke situs lain (jaringan situs gratis kami) menuju halaman dengan kebijakan masing-masing.</li>
@@ -795,7 +851,7 @@ def main():
     write("assets/js/rangkaian-data.js",
           "window.RANGKAIAN_DATA = " + json.dumps(rdata, ensure_ascii=False) + ";\n")
     # sitemap
-    urls = ["/", "/nama/", "/rangkaian/", "/asal/", "/daftar/", "/tentang/", "/privasi/",
+    urls = ["/", "/nama/", "/rangkaian/", "/favorit/", "/asal/", "/daftar/", "/tentang/", "/privasi/",
             "/daftar/islami-laki-laki/", "/daftar/islami-perempuan/", "/daftar/dari-al-quran/",
             "/daftar/nama-2-kata/", "/daftar/nama-3-kata/", "/daftar/jawa/", "/daftar/modern/"]
     urls += [f"/huruf/{l.lower()}/" for l in LETTERS]
